@@ -1,0 +1,25 @@
+{
+  "name": "Sree Mahalakshmi Trendz - POS",
+  "short_name": "SM Trendz POS",
+  "description": "Sree Mahalakshmi Trendz Point of Sale, Billing & Store Management",
+  "start_url": "/pos",
+  "display": "standalone",
+  "background_color": "#FFF7EE",
+  "theme_color": "#5A010B",
+  "orientation": "any",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

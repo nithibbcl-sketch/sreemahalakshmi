@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="1024" height="1024">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6DE8D"/><stop offset="0.55" stop-color="#D4AF37"/><stop offset="1" stop-color="#A8812A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.6">
+      <stop offset="0" stop-color="#8A0A1C"/><stop offset="1" stop-color="#5A010B"/>
+    </radialGradient>
+  </defs>
+  <circle cx="100" cy="100" r="96" fill="url(#glow)"/>
+  <circle cx="100" cy="100" r="88" fill="none" stroke="url(#gold)" stroke-width="3"/>
+  <circle cx="100" cy="100" r="82" fill="none" stroke="url(#gold)" stroke-width="1" opacity="0.6"/>
+  <!-- rays -->
+  <g stroke="url(#gold)" stroke-width="1.6" stroke-linecap="round" opacity="0.55">
+    <line x1="100" y1="34" x2="100" y2="22"/><line x1="72" y1="42" x2="65" y2="31"/><line x1="128" y1="42" x2="135" y2="31"/>
+    <line x1="52" y1="60" x2="42" y2="53"/><line x1="148" y1="60" x2="158" y2="53"/>
+  </g>
+  <!-- bindu / sun -->
+  <circle cx="100" cy="52" r="9" fill="url(#gold)"/>
+  <!-- lotus -->
+  <g fill="url(#gold)">
+    <path d="M94 133 C70 134 50 120 42 102 C62 102 82 114 94 133 Z" fill="#B8892C"/>
+    <path d="M106 133 C130 134 150 120 158 102 C138 102 118 114 106 133 Z" fill="#B8892C"/>
+    <path d="M97 132 C78 124 66 104 68 84 C82 92 94 108 97 132 Z" fill="#D9B44A" stroke="#7A0A18" stroke-width="0.8"/>
+    <path d="M103 132 C122 124 134 104 132 84 C118 92 106 108 103 132 Z" fill="#D9B44A" stroke="#7A0A18" stroke-width="0.8"/>
+    <path d="M100 66 C114 84 116 110 100 132 C84 110 86 84 100 66 Z" stroke="#7A0A18" stroke-width="0.8"/>
+  </g>
+  <g fill="none" stroke="#5A010B" stroke-width="1.4" opacity="0.55">
+    <path d="M100 76 C107 90 107 112 100 126"/>
+  </g>
+  <!-- water lines -->
+  <g stroke="url(#gold)" stroke-width="2.4" stroke-linecap="round" fill="none">
+    <path d="M58 146 Q79 140 100 146 T142 146"/>
+    <path d="M70 156 Q85 151 100 156 T130 156" opacity="0.7"/>
+  </g>
+</svg>
