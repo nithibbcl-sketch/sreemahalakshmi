@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Ruler, Search, Trash2, ChevronDown, Loader2, Phone, Calendar, Download, Settings2, RefreshCw, Pencil, AlertTriangle } from "lucide-react";
-import MeasurementEditor from "./MeasurementEditor";
+import { Ruler, Search, Trash2, ChevronDown, Loader2, Phone, Calendar, Download, Settings2, RefreshCw, Printer, AlertTriangle } from "lucide-react";
 import OptionsManager from "./MeasurementOptionsManager";
 import NeckTypeIcon from "./NeckTypeIcon";
 import { fetchMeasurements, removeMeasurement, updateMeasurementStatus } from "@/app/pos/actions";
@@ -18,6 +17,7 @@ import {
   type MeasurementStatus,
 } from "@/lib/measurements";
 import { toast } from "@/lib/toast";
+import { printMeasurementSlip } from "@/lib/measurementSlip";
 import { buildXlsx, type XlsxCell } from "@/lib/xlsx";
 
 const PERIODS: { id: MeasurementPeriod; label: string }[] = [
@@ -60,8 +60,6 @@ export default function Measurements({
   const [statusFilter, setStatusFilter] = useState<"ALL" | MeasurementStatus>("ALL");
   const [openId, setOpenId] = useState<string | null>(null);
   const [showOptions, setShowOptions] = useState(false);
-  // undefined = closed, null = adding a new record, otherwise the record being edited
-  const [editing, setEditing] = useState<MeasurementOrder | null | undefined>(undefined);
   const [confirmDelete, setConfirmDelete] = useState<MeasurementOrder | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -146,12 +144,6 @@ export default function Measurements({
     } finally {
       setDeleting(false);
     }
-  };
-
-  const onSaved = (saved: MeasurementOrder) => {
-    setRecords((rs) => (rs.some((x) => x.id === saved.id) ? rs.map((x) => (x.id === saved.id ? saved : x)) : [saved, ...rs]));
-    setEditing(undefined);
-    setOpenId(saved.id);
   };
 
   // One row per billed item, one column per measurement - opens cleanly in Excel.
@@ -373,8 +365,8 @@ export default function Measurements({
                       </option>
                     ))}
                   </select>
-                  <button onClick={() => setEditing(r)} className="p-2 rounded-lg border border-black/10 hover:bg-black/5 cursor-pointer" aria-label="Edit">
-                    <Pencil className="w-4 h-4" />
+                  <button onClick={() => printMeasurementSlip(r)} className="p-2 rounded-lg border border-black/10 hover:bg-black/5 cursor-pointer" aria-label="Thermal print" title="Thermal print">
+                    <Printer className="w-4 h-4" />
                   </button>
                   {canDelete && (
                     <button onClick={() => setConfirmDelete(r)} className="p-2 rounded-lg border border-black/10 hover:bg-black/5 cursor-pointer" aria-label="Delete">
@@ -436,8 +428,6 @@ export default function Measurements({
           })}
         </div>
       )}
-
-      {editing !== undefined && <MeasurementEditor record={editing} onClose={() => setEditing(undefined)} onSaved={onSaved} />}
 
       {confirmDelete && (
         <div className="fixed inset-0 z-[160] bg-black/50 flex items-center justify-center p-4" onClick={() => !deleting && setConfirmDelete(null)}>
