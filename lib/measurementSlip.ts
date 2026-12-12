@@ -12,34 +12,42 @@ const row = (label: string, value: unknown) =>
 
 const slipHtml = (r: MeasurementOrder, roll: number) => {
   const items = r.items
-    .map(
-      (it, idx) => `<hr>
-<div class="item">${esc(it.item_name || `Item ${idx + 1}`)}${it.qty > 1 ? ` x ${esc(it.qty)}` : ""}</div>
-${it.due_date ? row("Due", fmtDate(it.due_date)) : ""}
-${row("Front Neck Type", it.front_neck_type)}${row("Back Neck Type", it.back_neck_type)}
-${row("Sleeve Type", it.sleeve_type)}${row("Sleeve Style", it.sleeve_length)}
-${MEASUREMENT_FIELDS.map((f) => (it.measurements?.[f.key] ? row(f.label, `${it.measurements[f.key]} cm`) : "")).join("")}
-${it.remarks?.length ? `<div>Remarks:</div>${it.remarks.map((m) => `<div>- ${esc(m)}</div>`).join("")}` : ""}`,
-    )
+    .map((it, idx) => {
+      const sizes = MEASUREMENT_FIELDS.map((f) => row(f.label, it.measurements?.[f.key])).join("");
+      return `<hr>
+<div class="item">${esc(it.item_name || `Item ${idx + 1}`)}</div>
+${row("Qty", Number(it.qty) || 1)}${it.due_date ? row("Due Date", fmtDate(it.due_date)) : ""}
+${row("Front Neck", it.front_neck_type)}${row("Back Neck", it.back_neck_type)}
+${row("Sleeve Type", it.sleeve_type)}${row("Sleeve Len", it.sleeve_length)}
+${sizes ? `<hr><div class="c head">MEASUREMENTS (cm)</div>${sizes}` : ""}
+${it.remarks?.length ? `<hr><div class="head">REMARKS</div>${it.remarks.map((m, i) => `<div class="note">${i + 1}. ${esc(m)}</div>`).join("")}` : ""}`;
+    })
     .join("");
 
   return `<!doctype html><html><head><meta charset="utf-8"><title>Measurements ${esc(r.invoice_no)}</title><style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:${roll}mm;padding:3mm ${roll === 58 ? 2 : 3}mm;font:500 ${roll === 58 ? 10 : 11.5}px/1.35 monospace;color:#000;overflow-wrap:anywhere}
+body{width:${roll}mm;padding:3mm ${roll === 58 ? 2 : 3}mm;font:500 ${roll === 58 ? 10 : 11.5}px/1.4 "Courier New",monospace;color:#000;overflow-wrap:anywhere;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .c{text-align:center}
-h1{font-size:1.45em;text-transform:uppercase}
-hr{border:0;border-top:1px dashed #000;margin:1.5mm 0}
+h1{font-size:1.25em;text-transform:uppercase}
+.addr{font-size:.9em}
+hr{border:0;border-top:1px dashed #000;margin:2mm 0}
 .row{display:flex;justify-content:space-between;gap:2mm}
-.row b{text-align:right}
-.item{font-weight:900;font-size:1.1em}
+.row span:last-child{text-align:right;font-weight:700}
+.head{font-weight:700;margin-bottom:1mm}
+.item{font-weight:700;font-size:1.15em;margin-bottom:1mm}
+.note{margin-top:1mm}
+.sign{margin:11mm 4mm 0;border-top:1px solid #000;padding-top:1mm;font-weight:700;text-align:center}
+.foot{margin-top:3mm;font-size:.85em}
 </style></head><body>
 <div class="c"><h1>${esc(BRAND_EN)}</h1>
-${BRAND_ADDRESS ? `<div>${esc(BRAND_ADDRESS)}</div>` : ""}
-${BRAND_PHONE_DISPLAY ? `<div>Ph: ${esc(BRAND_PHONE_DISPLAY)}</div>` : ""}</div>
-<hr><div class="c item">MEASUREMENT SLIP</div><hr>
-${row("Order", r.invoice_no)}${row("Date", fmtDate(r.created_at))}${row("Name", r.customer_name || "Guest")}${row("Phone", r.phone)}
+${BRAND_ADDRESS ? `<div class="addr">${esc(BRAND_ADDRESS)}</div>` : ""}
+${BRAND_PHONE_DISPLAY ? `<div class="addr">Ph: ${esc(BRAND_PHONE_DISPLAY)}</div>` : ""}</div>
+<hr><div class="c head">MEASUREMENT SHEET</div>
+${row("Bill", `#${r.invoice_no}`)}${row("Date", fmtDate(r.created_at))}${row("Customer", r.customer_name || "Guest")}${row("Phone", r.phone)}
 ${items}
-<hr></body></html>`;
+<div class="sign">Authorized Signature</div>
+<div class="c foot">Powered by Cenexa Systems © ${new Date().getFullYear()}</div>
+</body></html>`;
 };
 
 /** Prints one record's measurements on the thermal roll (58 mm if that is the saved size, else 80 mm). */
