@@ -109,6 +109,16 @@ input[type="number"] {
   }
 }
 
+/* The print copy of a receipt must not take up space on screen (it would push the app down).
+   Kept off-screen rather than display:none so the thermal slip height can still be measured. */
+@media screen {
+  #print-root {
+    position: absolute;
+    left: -10000px;
+    top: 0;
+  }
+}
+
 /* ── PRINT STYLES — A4 & Thermal Invoices ─────────────────────────── */
 @media print {
   /* Strict Isolation: hide every direct child of body except #print-root */
