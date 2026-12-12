@@ -5,16 +5,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { PackagePlus, ShoppingCart, AlertCircle, TrendingUp, TrendingDown, RefreshCw, Download, Search, Calendar } from 'lucide-react';
 import { fetchStockMovements, type StockMovementRow } from '@/app/pos/actions';
 
-export type SnapshotProduct = {
-  name: string;
-  variant?: string;
-  barcode?: string;
-  category?: string;
-  stock: number;
-  alertAt?: number;
-  price?: number;
-};
-
 type MoveType = 'OPENING' | 'RESTOCK' | 'SALE' | 'RETURN' | 'DAMAGE' | 'CORRECTION' | 'EDIT';
 type Range = 'all' | 'today' | 'week' | 'month' | 'custom';
 
@@ -80,12 +70,9 @@ const downloadCsv = (filename: string, header: string[], rows: unknown[][]) => {
   URL.revokeObjectURL(url);
 };
 
-// Stops Excel turning a long or zero-led barcode into 8.9E+12 or dropping the zero.
-const excelText = (code = '') => (/^(0\d+|\d{12,})$/.test(code) ? `="${code}"` : code);
-
 const today = () => new Date().toISOString().slice(0, 10);
 
-export default function StockMovements({ products = [] }: { products?: SnapshotProduct[] }) {
+export default function StockMovements() {
   const [rows, setRows] = useState<StockMovementRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [range, setRange] = useState<Range>('all');
@@ -152,13 +139,6 @@ export default function StockMovements({ products = [] }: { products?: SnapshotP
       visible.map(r => [fmtDateTime(r.created_at), r.product_name, TYPE_META[r.type].label, r.adjustment, r.old_quantity, r.new_quantity, r.reference_id, r.note]),
     );
 
-  const exportSnapshot = () =>
-    downloadCsv(
-      `stock-snapshot-${today()}.csv`,
-      ['Product', 'Size / Colour', 'Barcode', 'Category', 'Stock', 'Low Stock Alert', 'Status'],
-      products.map(p => [p.name, p.variant, excelText(p.barcode), p.category, p.stock, p.alertAt, p.stock <= 0 ? 'Out of stock' : p.alertAt !== undefined && p.stock <= p.alertAt ? 'Low stock' : 'In stock']),
-    );
-
   const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 
   const cards = [
@@ -202,10 +182,6 @@ export default function StockMovements({ products = [] }: { products?: SnapshotP
           <button onClick={() => void load()} disabled={loading} title="Refresh"
             className="rounded-lg border border-gray-200 bg-white p-2 text-black hover:bg-gray-50 disabled:opacity-50">
             <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
-          </button>
-          <button onClick={exportSnapshot}
-            className="flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-emerald-700 hover:bg-emerald-100">
-            <Download size={14} /> Stock Snapshot CSV
           </button>
           <button onClick={exportMovements}
             className="flex items-center gap-1.5 rounded-lg bg-[#5A010B] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-white hover:brightness-95">
