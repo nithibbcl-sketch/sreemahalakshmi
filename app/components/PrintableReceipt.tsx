@@ -229,10 +229,7 @@ export default function PrintableReceipt({ order, paper, size }: PrintableReceip
 
         {/* Shop header */}
         <div className="text-center">
-          <PrintLogo
-            className="mx-auto mb-1 block h-auto max-h-[20mm] w-[70%] object-contain"
-            fallback={<h1 className="text-[1.5em] font-black uppercase tracking-tight">{BRAND_EN}</h1>}
-          />
+          <h1 className="text-[1.5em] font-black uppercase tracking-tight leading-tight">{BRAND_EN}</h1>
           {BRAND_ADDRESS && <p className="text-[0.92em] leading-tight">{BRAND_ADDRESS}</p>}
           {BRAND_PHONE_DISPLAY && <p className="text-[0.92em] leading-tight">Ph: {BRAND_PHONE_DISPLAY}</p>}
           {BRAND_EMAIL && <p className="text-[0.92em] leading-tight break-all">{BRAND_EMAIL}</p>}
@@ -362,9 +359,11 @@ export default function PrintableReceipt({ order, paper, size }: PrintableReceip
           <p className="text-xs text-zinc-600 max-w-sm mt-1 leading-relaxed">
             {BRAND_ADDRESS}
           </p>
-          <p className="text-xs text-zinc-600 mt-1 font-medium">
-            Phone: +91 {BRAND_PHONE_DISPLAY}
-          </p>
+          {BRAND_PHONE_DISPLAY && (
+            <p className="text-xs text-zinc-600 mt-1 font-medium">
+              Phone: +91 {BRAND_PHONE_DISPLAY}
+            </p>
+          )}
           {BRAND_EMAIL && <p className="text-xs text-zinc-600 font-medium">Email: {BRAND_EMAIL}</p>}
           {isGst && (
             <p className="text-xs text-zinc-800 font-semibold mt-1">
