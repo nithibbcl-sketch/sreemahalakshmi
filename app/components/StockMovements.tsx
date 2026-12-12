@@ -7,6 +7,7 @@ import { fetchStockMovements, type StockMovementRow } from '@/app/pos/actions';
 
 export type SnapshotProduct = {
   name: string;
+  variant?: string;
   barcode?: string;
   category?: string;
   stock: number;
@@ -154,8 +155,8 @@ export default function StockMovements({ products = [] }: { products?: SnapshotP
   const exportSnapshot = () =>
     downloadCsv(
       `stock-snapshot-${today()}.csv`,
-      ['Product', 'Barcode', 'Category', 'Stock', 'Low Stock Alert', 'Status'],
-      products.map(p => [p.name, excelText(p.barcode), p.category, p.stock, p.alertAt, p.stock <= 0 ? 'Out of stock' : p.alertAt !== undefined && p.stock <= p.alertAt ? 'Low stock' : 'In stock']),
+      ['Product', 'Size / Colour', 'Barcode', 'Category', 'Stock', 'Low Stock Alert', 'Status'],
+      products.map(p => [p.name, p.variant, excelText(p.barcode), p.category, p.stock, p.alertAt, p.stock <= 0 ? 'Out of stock' : p.alertAt !== undefined && p.stock <= p.alertAt ? 'Low stock' : 'In stock']),
     );
 
   const signed = (n: number) => (n > 0 ? `+${n}` : String(n));

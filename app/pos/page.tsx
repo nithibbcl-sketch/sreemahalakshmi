@@ -9294,13 +9294,26 @@ export default function POSBilling() {
         {role === "admin" && activeTab === "inventory" && inventoryView === "movements" && (
           <div className="flex-1 max-w-[1400px] mx-auto w-full pb-8 pr-2">
             <StockMovements
-              products={catalog.filter((p) => p.itemType !== "service").map((p) => ({
-                name: p.name,
-                barcode: p.barcode || (p.variants || []).map((v) => v.barcode).filter(Boolean).join(" / "),
-                category: p.category,
-                stock: Number(p.stockQuantity ?? 0),
-                alertAt: p.lowStockAlert,
-              }))}
+              // One row per size / colour; a product without them stays as a single row.
+              products={catalog.filter((p) => p.itemType !== "service").flatMap((p) =>
+                p.variants && p.variants.length > 0
+                  ? p.variants.map((v) => ({
+                      name: p.name,
+                      variant: v.name || "",
+                      barcode: v.barcode || "",
+                      category: p.category,
+                      stock: Number(v.stock) || 0,
+                      alertAt: Number(v.lowStockAlert) > 0 ? Number(v.lowStockAlert) : stockLimitOf(p),
+                    }))
+                  : [{
+                      name: p.name,
+                      variant: "",
+                      barcode: p.barcode || "",
+                      category: p.category,
+                      stock: Number(p.stockQuantity ?? 0),
+                      alertAt: stockLimitOf(p),
+                    }],
+              )}
             />
           </div>
         )}
