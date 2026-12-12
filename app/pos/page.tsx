@@ -9296,7 +9296,7 @@ export default function POSBilling() {
             <StockMovements
               products={catalog.filter((p) => p.itemType !== "service").map((p) => ({
                 name: p.name,
-                sku: p.sku,
+                barcode: p.barcode || (p.variants || []).map((v) => v.barcode).filter(Boolean).join(" / "),
                 category: p.category,
                 stock: Number(p.stockQuantity ?? 0),
                 alertAt: p.lowStockAlert,
