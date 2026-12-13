@@ -7040,7 +7040,7 @@ export default function POSBilling() {
 
                   return (
                     <div className="bg-white border border-black/10 rounded-2xl shadow-sm overflow-x-auto">
-                      <table className="w-full text-left border-collapse">
+                      <table className="w-full text-left border-collapse whitespace-nowrap">
                         <thead>
                           <tr className="bg-[#FFFFFF] border-b border-black/10 select-none">
                             <th className="px-4 py-4 text-[11px] font-black text-black uppercase tracking-wider">
@@ -7084,7 +7084,7 @@ export default function POSBilling() {
                                     year: "numeric",
                                   },
                                 )}
-                                <span className="block text-[10px] font-semibold text-black/60">
+                                <span className="ml-2 sm:ml-0 sm:block text-[10px] font-semibold text-black/60">
                                   {new Date(
                                     order.createdAt || order.date,
                                   ).toLocaleTimeString("en-IN", {
@@ -7101,7 +7101,7 @@ export default function POSBilling() {
                                 {order.customerPhone || "-"}
                               </td>
                               <td className="p-4">
-                                <div className="flex flex-col items-start gap-1">
+                                <div className="flex flex-row items-center gap-1 sm:flex-col sm:items-start">
                                   <span
                                     className={`px-2 py-0.5 rounded text-[9px] font-bold tracking-widest border ${order.source === "ONLINE" ? "border-[#00A86B] text-[#00A86B] bg-[#00A86B]/10" : "border-[#5A010B] text-[#3F0008] bg-[#5A010B]/10"}`}
                                   >

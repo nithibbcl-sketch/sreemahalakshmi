@@ -190,6 +190,52 @@ export default function Measurements({
     URL.revokeObjectURL(url);
   };
 
+  const renderDetails = (r: MeasurementOrder) => (
+    <div className="border-t border-black/10 p-4 space-y-4 bg-[#FBF1F1]/40">
+      {r.address && <div className="text-[11px] font-semibold text-black/60">Address: {r.address}</div>}
+      {r.items.map((it, idx) => {
+        const filled = MEASUREMENT_FIELDS.filter((f) => it.measurements?.[f.key]);
+        return (
+          <div key={idx} className="bg-white border border-black/10 rounded-xl p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="text-sm font-black text-[#000000]">{it.item_name || `Item ${idx + 1}`}</div>
+              <div className="text-[11px] font-bold text-black/60 shrink-0">
+                {it.qty > 1 ? `${it.qty} × ` : ""}₹{Number(it.price || 0).toLocaleString("en-IN")}
+                {it.due_date && <span className="ml-3">Due {fmtDate(it.due_date)}</span>}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <Info label="Front Neck" value={it.front_neck_type} icon />
+              <Info label="Back Neck" value={it.back_neck_type} icon />
+              <Info label="Sleeve Type" value={it.sleeve_type} />
+              <Info label="Sleeve Length" value={it.sleeve_length} />
+            </div>
+            {filled.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {filled.map((f) => (
+                  <div key={f.key} className="bg-[#FBF1F1]/60 border border-black/10 rounded-lg px-3 py-2">
+                    <div className="text-[9px] font-bold uppercase tracking-wider text-black/50">{f.label}</div>
+                    <div className="text-sm font-black">{it.measurements[f.key]} cm</div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {it.remarks?.length > 0 && (
+              <div>
+                <div className="text-[10px] font-black uppercase tracking-wider mb-1">Remarks</div>
+                <ul className="list-disc pl-5 space-y-0.5 text-xs font-semibold">
+                  {it.remarks.map((m, i) => (
+                    <li key={i}>{m}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div className="space-y-5">
       {/* Header: title, then one toolbar row with period, date range and export */}
@@ -318,7 +364,79 @@ export default function Measurements({
           </p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <>
+        {/* Phone: table with side scroll, like Order History */}
+        <div className="sm:hidden w-full max-w-full overflow-x-auto bg-white border border-black/10 rounded-2xl shadow-sm">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-black/10 select-none">
+                  <th className="px-3 py-3 text-[10px] font-bold uppercase tracking-widest text-[#000000] whitespace-nowrap">Order ID</th>
+                  <th className="px-3 py-3 text-[10px] font-bold uppercase tracking-widest text-[#000000] whitespace-nowrap">Date</th>
+                  <th className="px-3 py-3 text-[10px] font-bold uppercase tracking-widest text-[#000000] whitespace-nowrap">Customer</th>
+                  <th className="px-3 py-3 text-[10px] font-bold uppercase tracking-widest text-[#000000] whitespace-nowrap">Mobile Number</th>
+                  <th className="px-3 py-3 text-[10px] font-bold uppercase tracking-widest text-[#000000] whitespace-nowrap">Items</th>
+                  <th className="px-3 py-3 text-[10px] font-bold uppercase tracking-widest text-[#000000] whitespace-nowrap">Status</th>
+                  <th className="px-3 py-3 text-[10px] font-bold uppercase tracking-widest text-[#000000] whitespace-nowrap">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((r) => {
+                const open = openId === r.id;
+                return (
+                  <React.Fragment key={r.id}>
+                    <tr className="border-b border-black/5">
+                      <td className="px-3 py-3 text-xs font-bold text-[#000000] whitespace-nowrap">{r.invoice_no}</td>
+                      <td className="px-3 py-3 text-xs font-bold text-[#000000] whitespace-nowrap">{fmtDate(r.created_at)}</td>
+                      <td className="px-3 py-3 text-xs font-bold text-[#000000] whitespace-nowrap">{r.customer_name || "Guest"}</td>
+                      <td className="px-3 py-3 text-xs font-bold text-[#000000] whitespace-nowrap font-mono">{r.phone || "-"}</td>
+                      <td className="px-3 py-3 text-xs font-bold text-[#000000] whitespace-nowrap">{r.items.length}</td>
+                      <td className="px-3 py-3">
+                        <select
+                          value={r.status}
+                          onChange={(e) => changeStatus(r, e.target.value as MeasurementStatus)}
+                          className={`text-[10px] font-black uppercase tracking-wider border rounded-full px-3 py-1.5 cursor-pointer focus:outline-none ${STATUS_STYLE[r.status].chip}`}
+                          aria-label="Status"
+                        >
+                          {MEASUREMENT_STATUSES.map((s) => (
+                            <option key={s} value={s}>
+                              {STATUS_STYLE[s].label}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                      <td className="px-3 py-3">
+                        <div className="flex items-center gap-1.5">
+                          <button onClick={() => printMeasurementSlip(r)} className="p-2 rounded-md border border-black/10 cursor-pointer" aria-label="Thermal print" title="Thermal print">
+                            <Printer className="w-4 h-4" />
+                          </button>
+                          {canDelete && (
+                            <button onClick={() => setConfirmDelete(r)} className="p-2 rounded-md border border-black/10 cursor-pointer" aria-label="Delete">
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                          <button onClick={() => setOpenId(open ? null : r.id)} className="p-2 cursor-pointer" aria-label="Toggle details">
+                            <ChevronDown className={`w-4 h-4 transition-transform ${open ? "rotate-180" : ""}`} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    {open && (
+                      <tr>
+                        <td colSpan={7} className="p-0">
+                          {/* stays in view while the table is scrolled sideways */}
+                          <div className="sticky left-0 w-[calc(100vw-3.5rem)]">{renderDetails(r)}</div>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Tablet and desktop: cards */}
+        <div className="hidden sm:block space-y-3">
           {visible.map((r) => {
             const open = openId === r.id;
             return (
@@ -378,55 +496,12 @@ export default function Measurements({
                   </button>
                 </div>
 
-                {open && (
-                  <div className="border-t border-black/10 p-4 space-y-4 bg-[#FBF1F1]/40">
-                    {r.address && <div className="text-[11px] font-semibold text-black/60">Address: {r.address}</div>}
-                    {r.items.map((it, idx) => {
-                      const filled = MEASUREMENT_FIELDS.filter((f) => it.measurements?.[f.key]);
-                      return (
-                        <div key={idx} className="bg-white border border-black/10 rounded-xl p-4 space-y-3">
-                          <div className="flex items-center justify-between gap-3">
-                            <div className="text-sm font-black text-[#000000]">{it.item_name || `Item ${idx + 1}`}</div>
-                            <div className="text-[11px] font-bold text-black/60 shrink-0">
-                              {it.qty > 1 ? `${it.qty} × ` : ""}₹{Number(it.price || 0).toLocaleString("en-IN")}
-                              {it.due_date && <span className="ml-3">Due {fmtDate(it.due_date)}</span>}
-                            </div>
-                          </div>
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                            <Info label="Front Neck" value={it.front_neck_type} icon />
-                            <Info label="Back Neck" value={it.back_neck_type} icon />
-                            <Info label="Sleeve Type" value={it.sleeve_type} />
-                            <Info label="Sleeve Length" value={it.sleeve_length} />
-                          </div>
-                          {filled.length > 0 && (
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                              {filled.map((f) => (
-                                <div key={f.key} className="bg-[#FBF1F1]/60 border border-black/10 rounded-lg px-3 py-2">
-                                  <div className="text-[9px] font-bold uppercase tracking-wider text-black/50">{f.label}</div>
-                                  <div className="text-sm font-black">{it.measurements[f.key]} cm</div>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                          {it.remarks?.length > 0 && (
-                            <div>
-                              <div className="text-[10px] font-black uppercase tracking-wider mb-1">Remarks</div>
-                              <ul className="list-disc pl-5 space-y-0.5 text-xs font-semibold">
-                                {it.remarks.map((m, i) => (
-                                  <li key={i}>{m}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+                {open && renderDetails(r)}
               </div>
             );
           })}
         </div>
+        </>
       )}
 
       {confirmDelete && (
