@@ -40,6 +40,8 @@ export interface OutstandingCreditsProps {
   onPrintInvoice?: (invoiceId: string) => void;
   onDeleteOrder?: (orderId: string) => void;
   onOrdersUpdated?: () => void;
+  /** Staff can see and settle credits but cannot change due dates or export the list. */
+  staff?: boolean;
 }
 
 type DatePreset = "today" | "week" | "month" | "year" | "all" | "custom";
@@ -100,6 +102,7 @@ export default function OutstandingCredits({
   onPrintInvoice,
   onDeleteOrder,
   onOrdersUpdated,
+  staff = false,
 }: OutstandingCreditsProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"outstanding" | "history">("outstanding");
@@ -211,6 +214,7 @@ export default function OutstandingCredits({
   // Export CSV: every row of the active tab (Outstanding or Settled History) that passes the
   // current search / period / date filters — the same rows the table shows, not just one page.
   const exportCSV = () => {
+    if (staff) return;
     const isOutstanding = activeTab === "outstanding";
     const list = isOutstanding ? filteredOutstanding : filteredHistory;
     if (list.length === 0) {
@@ -321,6 +325,7 @@ export default function OutstandingCredits({
 
   // Due Date Change
   const handleDueDateChange = async (order: any, newDate: string) => {
+    if (staff) return;
     const norm = normalizeOrder(order);
     if (!norm) return;
     const rowKey = order.id || norm.id;
@@ -509,14 +514,16 @@ export default function OutstandingCredits({
             </label>
           </div>
 
-          <button
-            type="button"
-            onClick={exportCSV}
-            title={activeTab === "outstanding" ? "Download the outstanding credit bills as CSV" : "Download the settled credit bills as CSV"}
-            className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-xl border-2 border-[#5A010B] bg-white px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-[#5A010B] hover:bg-[#5A010B]/10 transition-colors cursor-pointer"
-          >
-            <Download className="w-4 h-4" /> Export CSV
-          </button>
+          {!staff && (
+            <button
+              type="button"
+              onClick={exportCSV}
+              title={activeTab === "outstanding" ? "Download the outstanding credit bills as CSV" : "Download the settled credit bills as CSV"}
+              className="inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-xl border-2 border-[#5A010B] bg-white px-4 py-2.5 text-[11px] font-black uppercase tracking-wider text-[#5A010B] hover:bg-[#5A010B]/10 transition-colors cursor-pointer"
+            >
+              <Download className="w-4 h-4" /> Export CSV
+            </button>
+          )}
         </div>
       </div>
 
@@ -632,7 +639,8 @@ export default function OutstandingCredits({
                           <span className="text-[11px] font-bold text-gray-500">Due:</span>
                           <DateParts
                             value={order.credit_due_date || ""}
-                            disabled={savingDueDateId === order.id}
+                            disabled={staff || savingDueDateId === order.id}
+                            title={staff ? "Only admin can change the due date" : undefined}
                             onChange={(v: string) => void handleDueDateChange(order, v)}
                             className={`px-2 py-0.5 rounded-md text-xs font-bold border cursor-pointer outline-none ${
                               isOverdue
@@ -745,7 +753,8 @@ export default function OutstandingCredits({
                             <div className="flex items-center gap-2">
                               <DateParts
                                 value={order.credit_due_date || ""}
-                                disabled={savingDueDateId === order.id}
+                                disabled={staff || savingDueDateId === order.id}
+                                title={staff ? "Only admin can change the due date" : undefined}
                                 onChange={(v: string) => void handleDueDateChange(order, v)}
                                 className={`px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer outline-none transition-all ${
                                   isOverdue
